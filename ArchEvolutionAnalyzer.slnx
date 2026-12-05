@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="ArchAnalyzer.Cli/ArchAnalyzer.Cli.csproj" />
+    <Project Path="ArchAnalyzer.Core/ArchAnalyzer.Core.csproj" />
+    <Project Path="ArchAnalyzer.Providers/ArchAnalyzer.Providers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="ArchAnalyzer.Tests/ArchAnalyzer.Tests.csproj" />
+  </Folder>
+</Solution>
