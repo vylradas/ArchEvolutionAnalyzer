@@ -38,13 +38,53 @@ namespace ArchAnalyzer.Providers.Git
 
                 var sourceFiles = new Dictionary<string, string>();
 
-                ReadTree(commit.Tree, string.Empty, sourceFiles);
+                ReadCSharpFiles(commit.Tree, string.Empty, sourceFiles);
 
                 return sourceFiles;
             }
         }
 
-        private static void ReadTree(
+        public List<string> GetProjectFilePaths(
+            string repositoryPath,
+            string commitSha)
+        {
+            if (string.IsNullOrWhiteSpace(repositoryPath))
+            {
+                throw new ArgumentException(
+                    "Repository path cannot be empty.",
+                    nameof(repositoryPath));
+            }
+
+            if (string.IsNullOrWhiteSpace(commitSha))
+            {
+                throw new ArgumentException(
+                    "Commit SHA cannot be empty.",
+                    nameof(commitSha));
+            }
+
+            using (var repository = new Repository(repositoryPath))
+            {
+                Commit? commit = repository.Lookup<Commit>(commitSha);
+
+                if (commit == null)
+                {
+                    throw new ArgumentException(
+                        "The specified commit was not found in the repository.",
+                        nameof(commitSha));
+                }
+
+                var projectFilePaths = new List<string>();
+
+                ReadProjectFilePaths(
+                    commit.Tree,
+                    string.Empty,
+                    projectFilePaths);
+
+                return projectFilePaths;
+            }
+        }
+
+        private static void ReadCSharpFiles(
             Tree tree,
             string currentPath,
             Dictionary<string, string> sourceFiles)
@@ -57,7 +97,7 @@ namespace ArchAnalyzer.Providers.Git
 
                 if (entry.Target is Tree subTree)
                 {
-                    ReadTree(subTree, entryPath, sourceFiles);
+                    ReadCSharpFiles(subTree, entryPath, sourceFiles);
                 }
                 else if (entry.Target is Blob blob &&
                          entryPath.EndsWith(
@@ -65,6 +105,34 @@ namespace ArchAnalyzer.Providers.Git
                              StringComparison.OrdinalIgnoreCase))
                 {
                     sourceFiles[entryPath] = blob.GetContentText();
+                }
+            }
+        }
+
+        private static void ReadProjectFilePaths(
+            Tree tree,
+            string currentPath,
+            List<string> projectFilePaths)
+        {
+            foreach (TreeEntry entry in tree)
+            {
+                string entryPath = string.IsNullOrEmpty(currentPath)
+                    ? entry.Name
+                    : Path.Combine(currentPath, entry.Name);
+
+                if (entry.Target is Tree subTree)
+                {
+                    ReadProjectFilePaths(
+                        subTree,
+                        entryPath,
+                        projectFilePaths);
+                }
+                else if (entry.Target is Blob &&
+                         Path.GetExtension(entryPath).Equals(
+                             ".csproj",
+                             StringComparison.OrdinalIgnoreCase))
+                {
+                    projectFilePaths.Add(entryPath);
                 }
             }
         }

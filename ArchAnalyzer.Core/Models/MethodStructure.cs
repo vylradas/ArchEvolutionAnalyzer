@@ -7,6 +7,6 @@ namespace ArchAnalyzer.Core.Models
     public class MethodStructure
     {
         public string Name { get; set; } = string.Empty;
-        public int CyclomaticComplexity { get; set; }
+        public int DecisionPoints { get; set; }
     }
 }
