@@ -17,5 +17,7 @@ namespace ArchAnalyzer.Core.Models
         public StructuralDiff? StructuralDiff { get; set; }
 
         public CommitMessageCheck? MessageCheck { get; set; }
+
+        public double? LocalityScore { get; set; }
     }
 }
