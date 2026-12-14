@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using ArchAnalyzer.Cli.Reporting;
 using ArchAnalyzer.Core.Analysis;
 using ArchAnalyzer.Core.Metrics;
 using ArchAnalyzer.Core.Models;
 using ArchAnalyzer.Core.Recommendations;
 using ArchAnalyzer.Providers.Git;
 using ArchAnalyzer.Providers.Roslyn;
-using ArchAnalyzer.Cli.Reporting;
+using Microsoft.CodeAnalysis;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace ArchAnalyzer.Cli
 {
@@ -142,7 +143,27 @@ namespace ArchAnalyzer.Cli
                             commit.Sha);
 
                     var compilation = compilationBuilder.CreateCompilation(
-                        sourceFiles);
+    sourceFiles);
+
+                    // Тимчасова діагностика Roslyn.
+                    var diagnostics = compilation.GetDiagnostics();
+
+                    var errors = diagnostics
+                        .Where(diagnostic =>
+                            diagnostic.Severity == DiagnosticSeverity.Error)
+                        .ToList();
+
+                    if (errors.Count > 0)
+                    {
+                        Console.WriteLine();
+                        Console.WriteLine(
+                            $"Roslyn compilation errors in commit {commit.Sha}:");
+
+                        foreach (var error in errors)
+                        {
+                            Console.WriteLine(error);
+                        }
+                    }
 
                     currentTypes = structureReader.ReadTypes(
                         compilation,

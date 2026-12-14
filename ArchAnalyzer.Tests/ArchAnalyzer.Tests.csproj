@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ArchAnalyzer.Core\ArchAnalyzer.Core.csproj" />
+    <ProjectReference Include="..\ArchAnalyzer.Providers\ArchAnalyzer.Providers.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -255,9 +255,10 @@ namespace ArchAnalyzer.Providers.Roslyn
             IEnumerable<SyntaxNode> nodes =
                 declaration.DescendantNodes(
                     node =>
-                        !(node is TypeDeclarationSyntax) &&
-                        !(node is EnumDeclarationSyntax) &&
-                        !(node is DelegateDeclarationSyntax));
+                        node == declaration ||
+                        (!(node is TypeDeclarationSyntax) &&
+                         !(node is EnumDeclarationSyntax) &&
+                         !(node is DelegateDeclarationSyntax)));
 
             foreach (TypeSyntax typeSyntax in nodes.OfType<TypeSyntax>())
             {
